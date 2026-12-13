@@ -1,0 +1,516 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<style>body{margin:0;font:14px system-ui}</style>
+<title>A letter for my baby</title>
+<meta name="claude:search" content="An interactive love letter page with a cartoon bunny in a dark forest green night scene. Click the envelope to open it, answer do-you-love-me questions with paw buttons, then read the letter and catch fireflies for sweet notes. A cute digital love card or bunny gift page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,600&family=Gaegu:wght@400;700&family=Nunito:wght@600;800&display=swap">
+<style>
+/* Layout: one moonlit clearing. Bunny in the middle, fireflies around it, two actions below, the letter as a paper sheet on top. */
+:root{
+  --night:#0b2117; --moss:#2c5a3f; --fern:#4f8060;
+  --cream:#f6f0e1; --fur-shade:#e4d9c3; --ink:#17382a;
+  --blush:#f3a9b8; --rose:#d9728b; --glow:#f8dc86;
+  --display:"Fraunces",Georgia,serif;
+  --hand:"Gaegu","Comic Sans MS",cursive;
+  --ui:"Nunito",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--night);color:var(--cream);font-family:var(--ui);overflow-x:hidden}
+button{font:inherit;color:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--glow);outline-offset:3px}
+
+#forest{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+main{position:relative;min-height:100%;max-width:520px;margin:0 auto;display:flex;flex-direction:column;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px}
+header{text-align:center;padding-inline:44px}
+h1{margin:0;font:italic 600 clamp(36px,11vw,52px)/1.1 var(--display);color:var(--cream)}
+header p{margin:6px 0 0;font-size:15px;color:#bcd3c2}
+
+.stage{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding-block:8px}
+.say{min-height:84px;display:flex;align-items:flex-end;justify-content:center;margin-bottom:6px;width:100%}
+#bubble{position:relative;max-width:270px;margin:0;padding:10px 18px;background:var(--cream);color:var(--ink);
+  border-radius:22px;font:700 21px/1.2 var(--hand);text-align:center}
+#bubble::after{content:"";position:absolute;left:50%;bottom:-8px;margin-left:-8px;border:8px solid transparent;border-top-color:var(--cream);border-bottom:0}
+#bubble.pop-in{animation:popin .35s ease-out}
+
+.bunny{width:min(280px,68vw,36vh);min-width:190px;padding:0;border:0;background:none;touch-action:none;user-select:none;-webkit-user-select:none;border-radius:40px}
+.bunny svg{display:block;width:100%;height:auto;overflow:visible}
+.all{transform-box:view-box;transform-origin:150px 340px;animation:breathe 3.6s ease-in-out infinite}
+.hop .all{animation:hop .65s ease-in-out}
+.ear-l,.ear-r{transform-box:view-box;animation:twitch 5s ease-in-out infinite}
+.ear-l{transform-origin:118px 128px}
+.ear-r{transform-origin:176px 118px;animation-delay:-2.4s}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 4.3s infinite}
+#happy,#chew{display:none}
+.happy #eyes{display:none}
+.happy #happy{display:inline}
+.cheek{opacity:.65;transition:opacity .3s}
+.happy .cheek{opacity:1}
+.munch #chew{display:inline;transform-box:fill-box;transform-origin:center;animation:chew .25s infinite}
+
+.fly{position:absolute;width:44px;height:44px;padding:0;border:0;border-radius:50%;background:none;transform:translate(-50%,-50%);animation:drift 5s ease-in-out infinite alternate;z-index:2}
+.fly::after{content:"";position:absolute;inset:17px;border-radius:50%;background:var(--glow);box-shadow:0 0 10px 4px rgba(248,220,134,.6),0 0 24px 10px rgba(248,220,134,.25)}
+.fly.caught::after{content:"♥";inset:0;background:none;box-shadow:none;color:var(--blush);font-size:24px;line-height:44px;text-shadow:0 0 10px var(--rose)}
+
+footer{text-align:center}
+.found{margin:0 0 12px;font-size:14px;color:#bcd3c2;font-variant-numeric:tabular-nums}
+.found b{color:var(--glow)}
+[hidden]{display:none!important}
+#intro,#play{flex:1;display:flex;flex-direction:column}
+#intro{align-items:center;justify-content:center;gap:34px;text-align:center}
+#env{width:min(340px,100%);padding:0;border:0;background:none;border-radius:20px;animation:bob 2.6s ease-in-out infinite}
+#env svg{display:block;width:100%;height:auto;overflow:visible}
+#peek{transition:transform .6s .25s ease-out}
+#flap{transform-box:view-box;transform-origin:160px 112px;transition:transform .45s ease-in}
+#seal{transition:opacity .2s}
+#env.opening{animation:none}
+.opening #peek{transform:translateY(-55px)}
+.opening #flap{transform:scaleY(-.75)}
+.opening #seal{opacity:0}
+.tap{margin:0;font:700 25px var(--hand);color:var(--glow)}
+#title{font-size:clamp(28px,8.5vw,40px);text-wrap:balance}
+.paws{display:flex;justify-content:center;align-items:flex-end;gap:32px;min-height:124px}
+.paw{--s:1;--fur:var(--cream);--pad:var(--blush);width:calc(92px * var(--s));padding:0;border:0;background:none;border-radius:24px;font:800 17px var(--ui);color:var(--cream);transition:width .25s}
+.paw.yes{--fur:var(--blush);--pad:var(--cream)}
+.paw svg{display:block;width:100%;height:auto;margin-bottom:4px;transition:transform .15s}
+.paw:hover svg{transform:translateY(-4px)}
+.paw:active svg{transform:scale(.9)}
+.asking .fly{display:none}
+#frown,#tear{display:none}
+.sad #smile{display:none}
+.sad #frown,.sad #tear{display:inline}
+.sad .ear-l{animation:none;transform:rotate(-34deg)}
+.sad .ear-r{animation:none;transform:rotate(28deg)}
+@keyframes bob{50%{transform:translateY(-10px) rotate(-2deg)}}
+
+.pop{position:fixed;pointer-events:none;z-index:30;line-height:0}
+.pop svg{width:100%;fill:var(--blush)}
+.carrot{position:fixed;width:30px;pointer-events:none;z-index:20}
+
+dialog{border:0;padding:0;background:transparent;width:min(440px,calc(100% - 32px));max-width:none;max-height:calc(100% - 32px);overflow:auto;border-radius:10px}
+dialog::backdrop{background:rgba(4,15,10,.82)}
+.paper{background:var(--cream);color:var(--ink);padding:20px 24px 26px;border-radius:10px;font:400 21px/1.45 var(--hand);border:8px solid var(--cream);outline:2px dashed var(--fern);outline-offset:-8px}
+dialog[open] .paper{animation:rise .5s ease-out}
+.top{display:flex;justify-content:space-between;align-items:flex-start}
+.stamp{width:54px;height:64px;transform:rotate(-6deg)}
+.close{width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:none;color:var(--ink);font:800 20px/1 var(--ui)}
+.paper p{margin:0 0 14px}
+dialog[open] .paper p[style]{animation:ink .7s ease both;animation-delay:calc(var(--i) * .3s)}
+.paper .hi{font-weight:700;font-size:30px;margin-top:6px}
+.paper .sign{text-align:right;font-weight:700;font-size:24px}
+.hug{position:relative;display:block;width:100%;overflow:hidden;padding:13px;border-radius:999px;border:2px solid var(--ink);background:none;color:var(--ink);font:800 16px var(--ui);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.hug::before{content:"";position:absolute;inset:0;background:var(--blush);transform:scaleX(0);transform-origin:left;transition:transform .2s}
+.hug.holding::before{transform:scaleX(1);transition:transform 1.5s linear}
+.hug span{position:relative}
+#hugNote{margin:12px 0 0;text-align:center;font-weight:700;min-height:1.4em}
+
+@keyframes breathe{50%{transform:scale(1.012,.988)}}
+@keyframes hop{20%{transform:scale(1.06,.92)}50%{transform:translateY(-34px) scale(.96,1.05)}80%{transform:scale(1.05,.95)}}
+@keyframes twitch{0%,82%,100%{transform:rotate(0)}87%{transform:rotate(-7deg)}92%{transform:rotate(4deg)}}
+@keyframes blink{0%,92%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+@keyframes chew{50%{transform:scaleY(.25)}}
+@keyframes drift{to{transform:translate(calc(-50% + 7px),calc(-50% - 14px))}}
+@keyframes popin{from{transform:scale(.85)}}
+@keyframes rise{from{transform:translateY(40px) scale(.94);opacity:0}}
+@keyframes ink{from{opacity:0;transform:translateY(6px)}}
+@media (prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<svg id="forest" viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#081a12"/><stop offset=".75" stop-color="#17432e"/></linearGradient></defs>
+  <rect width="1200" height="800" fill="url(#sky)"/>
+</svg>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="paw" viewBox="0 0 100 100">
+    <circle cx="50" cy="50" r="48" style="fill:var(--fur)"/>
+    <g style="fill:var(--pad)">
+      <path d="M50 49c14 0 27 13 27 24 0 10-9 12-16 9-7-3-15-3-22 0-7 3-16 1-16-9 0-11 13-24 27-24z"/>
+      <ellipse cx="21" cy="46" rx="8.5" ry="11" transform="rotate(-25 21 46)"/><ellipse cx="38" cy="27" rx="9" ry="12" transform="rotate(-8 38 27)"/>
+      <ellipse cx="62" cy="27" rx="9" ry="12" transform="rotate(8 62 27)"/><ellipse cx="79" cy="46" rx="8.5" ry="11" transform="rotate(25 79 46)"/>
+    </g>
+  </symbol>
+</svg>
+
+<main>
+  <section id="intro">
+    <h1>I got something for you, bab</h1>
+    <button id="env" aria-label="Open the envelope">
+      <svg viewBox="0 0 320 300" aria-hidden="true">
+        <rect x="30" y="110" width="260" height="170" rx="14" fill="#b95a73"/>
+        <g id="peek">
+          <g fill="#f6f0e1"><ellipse cx="138" cy="96" rx="16" ry="50" transform="rotate(-8 138 96)"/><ellipse cx="182" cy="96" rx="16" ry="50" transform="rotate(8 182 96)"/><circle cx="160" cy="170" r="48"/></g>
+          <g fill="#f3a9b8"><ellipse cx="138" cy="94" rx="7" ry="36" transform="rotate(-8 138 94)"/><ellipse cx="182" cy="94" rx="7" ry="36" transform="rotate(8 182 94)"/><ellipse cx="129" cy="178" rx="10" ry="6"/><ellipse cx="191" cy="178" rx="10" ry="6"/></g>
+          <g fill="#17382a"><circle cx="142" cy="164" r="6"/><circle cx="178" cy="164" r="6"/></g>
+          <path d="M160 180q-7-5-3-7t3 1q0-3 3-1t-3 7z" fill="#d9728b"/>
+          <path d="M160 181q-4 8-10 3M160 181q4 8 10 3" fill="none" stroke="#17382a" stroke-width="2.5" stroke-linecap="round"/>
+        </g>
+        <path d="M30 118l130 82 130-82v148q0 14-14 14H44q-14 0-14-14z" fill="#f3a9b8"/>
+        <path id="flap" d="M30 124q0-14 14-14h232q14 0 14 14L160 210z" fill="#f8c0cc" stroke="#d9728b" stroke-width="3" stroke-linejoin="round"/>
+        <g id="seal"><circle cx="160" cy="205" r="27" fill="#a5475f"/><g fill="#f6f0e1"><ellipse cx="160" cy="213" rx="11" ry="9"/><circle cx="146" cy="203" r="4.5"/><circle cx="154" cy="194" r="4.5"/><circle cx="166" cy="194" r="4.5"/><circle cx="174" cy="203" r="4.5"/></g></g>
+      </svg>
+    </button>
+    <p class="tap">Click it please🥹</p>
+  </section>
+
+  <div id="play" hidden>
+  <header>
+    <h1 id="title"></h1>
+    <p id="sub"></p>
+  </header>
+
+  <section class="stage asking" id="stage">
+    <div class="say"><p id="bubble" aria-live="polite">Tap a paw to answer.</p></div>
+    <button class="bunny" id="bunny" aria-label="Bunny holding your letter. Tap to say hi, stroke to pet.">
+      <svg viewBox="0 0 300 360" aria-hidden="true">
+        <ellipse cx="150" cy="336" rx="142" ry="22" fill="#2c5a3f"/>
+        <ellipse cx="150" cy="332" rx="108" ry="12" fill="#3d704f"/>
+        <g fill="#f6f0e1"><path d="M27 312h9v22h-9zM265 318h8v18h-8z"/></g>
+        <path d="M12 316q20-30 40 0zM253 321q16-24 32 0z" fill="#d9728b"/>
+        <g fill="#f6f0e1"><circle cx="26" cy="308" r="3"/><circle cx="40" cy="310" r="2.5"/><circle cx="268" cy="314" r="2.5"/></g>
+        <g class="all">
+          <circle cx="219" cy="292" r="23" fill="#fffaf0"/>
+          <g class="ear-l"><g transform="rotate(-10 112 76)"><ellipse cx="112" cy="76" rx="27" ry="70" fill="#f6f0e1"/><ellipse cx="112" cy="74" rx="13" ry="52" fill="#f3a9b8"/></g></g>
+          <g class="ear-r">
+            <path d="M160 122C158 60 180 20 212 22c28 2 50 36 46 74-2 16-20 16-22 0-2-24-14-38-24-34-12 6-18 30-20 62z" fill="#f6f0e1"/>
+            <ellipse cx="183" cy="80" rx="8" ry="29" transform="rotate(14 183 80)" fill="#f3a9b8"/>
+            <path d="M225 50c18 8 28 26 26 46-3 6-9 5-10-2-1-17-7-30-19-38z" fill="#f3a9b8"/>
+          </g>
+          <ellipse cx="150" cy="276" rx="70" ry="56" fill="#e4d9c3"/>
+          <ellipse cx="150" cy="278" rx="48" ry="44" fill="#fffaf0"/>
+          <g fill="#f6f0e1"><ellipse cx="108" cy="322" rx="34" ry="17"/><ellipse cx="192" cy="322" rx="34" ry="17"/></g>
+          <g fill="#f3a9b8"><ellipse cx="101" cy="325" rx="10" ry="7"/><ellipse cx="199" cy="325" rx="10" ry="7"/></g>
+          <path d="M150 92c55 0 92 36 92 80 0 42-40 68-92 68s-92-26-92-68c0-44 37-80 92-80z" fill="#f6f0e1"/>
+          <g transform="translate(103 112)" fill="#f3a9b8"><circle cy="-9" r="7.5"/><circle cx="8.5" cy="-3" r="7.5"/><circle cx="5.5" cy="7" r="7.5"/><circle cx="-5.5" cy="7" r="7.5"/><circle cx="-8.5" cy="-3" r="7.5"/><circle r="5" fill="#f8dc86"/></g>
+          <g id="eyes"><g class="blink">
+            <g fill="#17382a"><ellipse cx="115" cy="165" rx="11" ry="13.5"/><ellipse cx="185" cy="165" rx="11" ry="13.5"/></g>
+            <g fill="#fff"><circle cx="119" cy="160" r="4.2"/><circle cx="189" cy="160" r="4.2"/><circle cx="111" cy="170" r="1.9"/><circle cx="181" cy="170" r="1.9"/></g>
+          </g></g>
+          <path id="happy" d="M102 170q13-16 26 0M172 170q13-16 26 0" fill="none" stroke="#17382a" stroke-width="5" stroke-linecap="round"/>
+          <g fill="#f3a9b8"><ellipse class="cheek" cx="95" cy="192" rx="17" ry="10"/><ellipse class="cheek" cx="205" cy="192" rx="17" ry="10"/></g>
+          <path d="M78 186l-32-5M78 199l-30 6M222 186l32-5M222 199l30 6" stroke="#cdbf9f" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M150 194c-11-7-11-13-5-13 3 0 5 3 5 3s2-3 5-3c6 0 6 6-5 13z" fill="#d9728b"/>
+          <path id="smile" d="M150 194v6q-8 10-17 1M150 200q8 10 17 1" fill="none" stroke="#17382a" stroke-width="3" stroke-linecap="round"/>
+          <path id="frown" d="M150 194v7M136 210q14-13 28 0" fill="none" stroke="#17382a" stroke-width="3" stroke-linecap="round"/>
+          <path id="tear" d="M104 178q-12 18 0 21q12-3 0-21z" fill="#8fd3e8"/>
+          <ellipse id="chew" cx="150" cy="212" rx="8" ry="7" fill="#a5475f"/>
+          <g id="envelope">
+            <rect x="106" y="248" width="88" height="58" rx="7" fill="#f3a9b8" stroke="#d9728b" stroke-width="3"/>
+            <path d="M108 252l42 30 42-30" fill="none" stroke="#d9728b" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M150 295c-9-7-14-11-14-17 0-8 10-9 14-3 4-6 14-5 14 3 0 6-5 10-14 17z" fill="#a5475f"/>
+          </g>
+          <g fill="#f6f0e1" stroke="#e4d9c3" stroke-width="2.5"><ellipse cx="106" cy="282" rx="16" ry="14"/><ellipse cx="194" cy="282" rx="16" ry="14"/></g>
+        </g>
+      </svg>
+    </button>
+  </section>
+
+  <footer>
+    <div class="paws" id="askPaws">
+      <button class="paw yes" id="yes"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#paw"/></svg><span>Yes</span></button>
+      <button class="paw" id="no"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#paw"/></svg><span>No</span></button>
+    </div>
+    <div id="homeBar" hidden>
+      <p class="found">Catch the fireflies bab, they have something for you. <b id="count">0</b> of 7 reasons found</p>
+      <div class="paws">
+        <button class="paw yes" id="open"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#paw"/></svg><span>Letter</span></button>
+        <button class="paw" id="feed"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#paw"/></svg><span>Carrot</span></button>
+      </div>
+    </div>
+  </footer>
+  </div>
+</main>
+
+<dialog id="letter" aria-label="Your love letter">
+  <article class="paper">
+    <div class="top">
+      <svg class="stamp" viewBox="0 0 54 64" aria-label="Bunny post stamp" role="img">
+        <rect x="2" y="2" width="50" height="60" fill="#2c5a3f" stroke="#17382a" stroke-width="2" stroke-dasharray="4 3"/>
+        <g fill="#f6f0e1"><ellipse cx="20" cy="21" rx="5" ry="13"/><ellipse cx="34" cy="21" rx="5" ry="13"/><circle cx="27" cy="40" r="14"/></g>
+        <g fill="#17382a"><circle cx="22" cy="39" r="2"/><circle cx="32" cy="39" r="2"/></g><circle cx="27" cy="45" r="2.5" fill="#d9728b"/>
+      </svg>
+      <button class="close" id="close" aria-label="Close letter">×</button>
+    </div>
+
+    <!-- Your letter: change the words between the tags -->
+    <p class="hi" style="--i:1">My baby,</p>
+    <p style="--i:2">I couldn't fit everything I feel into one message, so I asked a very small bunny to carry it to you.</p>
+    <p style="--i:3">You are my favorite part of the day. I love the random stories, the silly moments, and even the quiet ones where we don't need to say anything.</p>
+    <p style="--i:4">When the day gets heavy, please remember that I'm on your side. I'm proud of you, even on the days you feel like you didn't do enough.</p>
+    <p style="--i:5">Thank you for being patient with me, for making me laugh, and for feeling like home.</p>
+    <p style="--i:6">I love you today, and I plan to love you tomorrow too.</p>
+    <p class="sign" style="--i:7">Yours, always ♡</p>
+
+    <button class="hug" id="hug"><span id="hugText">Hold to hug me back</span></button>
+    <p id="hugNote" aria-live="polite"></p>
+  </article>
+</dialog>
+
+<script>
+// Change these to your own reasons (keep seven)
+const REASONS = [
+  "your laugh. I could hear it all day.",
+  "the way you care about little things.",
+  "your sleepy voice.",
+  "you make ordinary days feel soft. and i love it so much bab.",
+  "you keep going, even when you're tired, or hungry.",
+  "I can be my makulit self with you without ever trying to hold back.",
+  "you're you. that's the best one."
+];
+const HELLOS = [
+  "kyot as ever, bab.",
+  "dont pressure yourself over little things.",
+  "Someone here misses you so muchh.",
+  "Drink some water, okay?",
+  "You look extra cute today.",
+  "Stroke my head. I like that."
+];
+
+const $ = id => document.getElementById(id);
+const bunny = $('bunny'), bubble = $('bubble'), letter = $('letter');
+const art = bunny.querySelector('svg');
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const rand = (a, b) => a + Math.random() * (b - a);
+
+/* forest, stars and moon */
+(function () {
+  const sky = $('forest');
+  let seed = 7;
+  const r = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  const add = (tag, attrs) => {
+    const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const k in attrs) n.setAttribute(k, attrs[k]);
+    sky.appendChild(n);
+  };
+  for (let i = 0; i < 110; i++) add('circle', { cx: r() * 1200, cy: r() * 430, r: r() * 1.5 + .4, fill: '#f6f0e1', opacity: r() * .6 + .15 });
+  add('circle', { cx: 760, cy: 56, r: 34, fill: '#f8dc86', opacity: .12 });
+  add('path', { d: 'M760 34a22 22 0 1 0 20 31a18 18 0 0 1-20-31z', fill: '#f8dc86' });
+  [[640, 170, '#143927'], [720, 190, '#0f2e20'], [800, 160, '#0c261a']].forEach(([base, h, fill]) => {
+    for (let x = -20; x < 1240; x += 46 + r() * 30) {
+      const t = h * (.65 + r() * .7), w = t * .24, y = base - t;
+      add('path', { fill, d: `M${x} ${y}l${w * .6} ${t * .34}h${-w * .25}l${w * .85} ${t * .33}h${-w * .3}l${w} ${t * .33}V800H${x - w * 1.9}V${base}l${w} ${-t * .33}h${-w * .3}l${w * .85} ${-t * .33}h${-w * .25}z` });
+    }
+  });
+})();
+
+/* speech and hearts */
+let hopTimer, hello = 0;
+function say(text) {
+  bubble.textContent = text;
+  bubble.classList.remove('pop-in'); void bubble.offsetWidth; bubble.classList.add('pop-in');
+}
+function hop() {
+  clearTimeout(hopTimer);
+  bunny.classList.remove('hop'); void bunny.offsetWidth; bunny.classList.add('hop');
+  hopTimer = setTimeout(() => bunny.classList.remove('hop'), 700);
+}
+function heart(x, y, host = document.body) {
+  if (calm) return;
+  const h = document.createElement('span');
+  h.className = 'pop';
+  h.innerHTML = '<svg viewBox="0 0 24 22"><path d="M12 21C5 15 1 11.5 1 7a6 6 0 0 1 11-3.3A6 6 0 0 1 23 7c0 4.5-4 8-11 14z"/></svg>';
+  Object.assign(h.style, { left: x + 'px', top: y + 'px', width: rand(14, 28) + 'px' });
+  host.appendChild(h);
+  h.animate([
+    { transform: 'translate(-50%,-50%) scale(.4)', opacity: 1 },
+    { transform: `translate(calc(-50% + ${rand(-60, 60)}px), ${-rand(80, 170)}px) scale(1)`, opacity: 0 }
+  ], { duration: rand(1000, 1600), easing: 'ease-out' }).onfinish = () => h.remove();
+}
+function at(sx, sy) { // a point on the bunny drawing, in screen pixels
+  const b = art.getBoundingClientRect();
+  return [b.left + b.width * sx / 300, b.top + b.height * sy / 360];
+}
+
+/* tap and pet */
+let down = false, petted = false, onMail = false, last, dist = 0, lastHeart = 0;
+bunny.addEventListener('pointerdown', e => {
+  down = true; petted = false; dist = 0; lastHeart = 0; last = [e.clientX, e.clientY];
+  onMail = !!e.target.closest('#envelope');
+  bunny.setPointerCapture(e.pointerId);
+});
+bunny.addEventListener('pointermove', e => {
+  if (!down) return;
+  dist += Math.hypot(e.clientX - last[0], e.clientY - last[1]);
+  last = [e.clientX, e.clientY];
+  if (dist < 40) return;
+  petted = true; bunny.classList.remove('sad'); bunny.classList.add('happy');
+  if (dist - lastHeart > 60) { lastHeart = dist; heart(e.clientX, e.clientY - 20); }
+});
+function release() {
+  if (!down) return;
+  down = false;
+  if (petted) { if (mode === 'home') say("Mmm, that's nice."); setTimeout(() => bunny.classList.remove('happy'), 900); }
+}
+bunny.addEventListener('pointerup', release);
+bunny.addEventListener('pointercancel', release);
+bunny.addEventListener('click', e => {
+  if (e.detail && petted) return;
+  if (mode === 'home' && e.detail && onMail) return openLetter();
+  hop(); heart(...at(150, 110));
+  if (mode === 'home') say(HELLOS[hello++ % HELLOS.length]);
+});
+addEventListener('pointermove', e => {
+  const [cx, cy] = at(150, 165);
+  const dx = e.clientX - cx, dy = e.clientY - cy, d = Math.hypot(dx, dy) || 1, m = Math.min(5, d / 30);
+  $('eyes').setAttribute('transform', `translate(${dx / d * m} ${dy / d * m})`);
+});
+
+/* carrot */
+let munchTimer;
+function munch() {
+  clearTimeout(munchTimer);
+  bunny.classList.add('munch', 'happy');
+  say('Nom nom. Thank you!');
+  munchTimer = setTimeout(() => { bunny.classList.remove('munch', 'happy'); heart(...at(150, 110)); }, 1400);
+}
+$('feed').addEventListener('click', () => {
+  if (calm) return munch();
+  const c = document.createElement('div');
+  c.className = 'carrot';
+  c.innerHTML = '<svg viewBox="0 0 30 56"><path d="M15 16c-2-8-8-12-12-12 1 8 5 12 12 12zm0 0c0-9 3-14 8-15 1 8-2 14-8 15z" fill="#7fb685"/><path d="M5 20c0-7 20-7 20 0L15 55z" fill="#ef8f45"/><path d="M9 26h6M16 35h5" stroke="#b9612a" stroke-width="2"/></svg>';
+  document.body.appendChild(c);
+  const from = $('feed').getBoundingClientRect(), [x, y] = at(150, 212);
+  c.animate([
+    { left: from.left + from.width / 2 - 15 + 'px', top: from.top - 20 + 'px', transform: 'rotate(0)' },
+    { left: x - 15 + 'px', top: y - 6 + 'px', transform: 'rotate(200deg)' }
+  ], { duration: 650, easing: 'ease-in-out', fill: 'forwards' }).onfinish = () => { c.remove(); hop(); munch(); };
+});
+
+/* fireflies */
+let found = 0;
+[[7, 22], [93, 17], [5, 46], [95, 42], [8, 70], [92, 66], [88, 90]].forEach(([x, y], i) => {
+  const f = document.createElement('button');
+  f.className = 'fly';
+  f.style.cssText = `left:${x}%;top:${y}%;animation-delay:${-i * 1.3}s`;
+  f.setAttribute('aria-label', 'Catch firefly ' + (i + 1));
+  f.addEventListener('click', () => {
+    const fresh = !f.dataset.n;
+    if (fresh) {
+      f.dataset.n = ++found;
+      f.classList.add('caught');
+      f.setAttribute('aria-label', 'Read reason ' + found);
+      $('count').textContent = found;
+    }
+    say(`Reason ${f.dataset.n}: ${REASONS[f.dataset.n - 1]}`);
+    const b = f.getBoundingClientRect();
+    heart(b.left + b.width / 2, b.top + b.height / 2);
+    if (fresh && found === 7) setTimeout(() => say('You found all seven! Now open your letter.'), 3500);
+  });
+  $('stage').appendChild(f);
+});
+
+/* letter */
+function openLetter() {
+  hop(); say('Here it is. Read it slowly.');
+  setTimeout(() => { if (!letter.open) { letter.showModal(); letter.scrollTop = 0; } }, calm ? 0 : 450);
+}
+$('open').addEventListener('click', openLetter);
+$('close').addEventListener('click', () => letter.close());
+letter.addEventListener('click', e => { if (e.target === letter) letter.close(); });
+
+/* questions. Change them here: "no" lists what the bunny says each time she taps No */
+const QUESTIONS = [
+  { ask: 'Did you miss me today?', yes: 'I missed you more.', no: [
+    'Not even a little? I thought about you all day.',
+    'But I saved a story just to tell you.',
+    'But my hugs have been waiting since morning.',
+    'The bunny does not believe you. Try again?' ] },
+  { ask: 'Am I your favorite person?', yes: "I knew it! You're mine too.", no: [
+    "But you're my favorite. That's unfair!",
+    "I'd give you the last bite of my food.",
+    'I listen to all your stories, even the long ones.',
+    'Who else will remind you to eat and drink water?' ] },
+  { ask: 'Do you love me?', yes: 'I love you so much more bab, you know that.', no: [
+    'But I love you so much. Check your answer again.',
+    'But who will say good morning to you first?',
+    "I'd choose you again, every single day.",
+    'The bunny practiced this all night. Please say yes?' ] }
+];
+
+let mode = 'ask', q = 0, nos = 0, busy = false;
+const yesPaw = $('yes'), noPaw = $('no');
+const size = (paw, s) => paw.style.setProperty('--s', s);
+function burst(n) { for (let i = 0; i < n; i++) heart(...at(rand(50, 250), rand(80, 220))); }
+
+function ask() {
+  nos = 0; busy = false;
+  bunny.classList.remove('sad', 'happy');
+  $('title').textContent = QUESTIONS[q].ask;
+  $('sub').textContent = `Question ${q + 1} of ${QUESTIONS.length}`;
+  size(yesPaw, 1); size(noPaw, 1);
+  noPaw.classList.remove('yes');
+  noPaw.querySelector('span').textContent = 'No';
+  say('Tap a paw to answer.');
+}
+function sayYes() {
+  if (busy) return;
+  busy = true;
+  bunny.classList.remove('sad'); bunny.classList.add('happy');
+  hop(); burst(14); say(QUESTIONS[q].yes);
+  setTimeout(() => (++q < QUESTIONS.length ? ask() : goHome()), 1500);
+}
+function sayNo() {
+  if (busy) return;
+  if (noPaw.classList.contains('yes')) return sayYes();
+  const pleas = QUESTIONS[q].no;
+  bunny.classList.remove('happy'); bunny.classList.add('sad');
+  say(pleas[nos++]);
+  size(yesPaw, 1 + nos * .14); size(noPaw, 1 - nos * .09);
+  if (nos === pleas.length) { // the No paw gives up and becomes a Yes
+    noPaw.classList.add('yes');
+    noPaw.querySelector('span').textContent = 'Yes';
+    size(noPaw, 1);
+  }
+}
+function goHome() {
+  mode = 'home';
+  bunny.classList.remove('happy');
+  $('stage').classList.remove('asking');
+  $('askPaws').hidden = true; $('homeBar').hidden = false;
+  $('title').textContent = 'I love you too';
+  $('sub').textContent = 'Your letter is waiting. Tap a paw.';
+  say('You said yes! My ears are so happy.');
+  hop(); burst(24);
+}
+yesPaw.addEventListener('click', sayYes);
+noPaw.addEventListener('click', sayNo);
+
+$('env').addEventListener('click', () => {
+  const env = $('env');
+  if (env.classList.contains('opening')) return;
+  env.classList.add('opening');
+  setTimeout(() => $('peek').before($('flap')), 500); // tuck the open flap behind the bunny
+  setTimeout(() => { $('intro').hidden = true; $('play').hidden = false; ask(); }, calm ? 200 : 1700);
+});
+
+/* hold to hug */
+const hug = $('hug');
+let hugTimer = null;
+function startHug() {
+  if (hugTimer) return;
+  hug.classList.add('holding');
+  hugTimer = setTimeout(() => {
+    stopHug();
+    const b = hug.getBoundingClientRect();
+    for (let i = 0; i < 24; i++) heart(rand(b.left, b.right), b.top, letter);
+    $('hugNote').textContent = 'bunny felt that hug. so as your baby arce, HAHAHAHAHA';
+    $('hugText').textContent = 'hold to hug again';
+    $('hugNote').scrollIntoView({ block: 'nearest' });
+  }, 1500);
+}
+function stopHug() { clearTimeout(hugTimer); hugTimer = null; hug.classList.remove('holding'); }
+hug.addEventListener('pointerdown', startHug);
+['pointerup', 'pointerleave', 'pointercancel', 'blur', 'keyup'].forEach(n => hug.addEventListener(n, stopHug));
+hug.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) startHug(); });
+hug.addEventListener('contextmenu', e => e.preventDefault());
+</script>
+</body>
+</html>

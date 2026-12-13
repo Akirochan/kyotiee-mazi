@@ -1,0 +1,6 @@
+{
+  "name": "A Letter for My Baby",
+  "description": "An interactive dark forest green love letter with a bunny, fireflies, paw buttons, and custom music.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

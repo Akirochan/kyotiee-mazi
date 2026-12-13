@@ -1,0 +1,395 @@
+@import "tailwindcss";
+
+:root {
+  --night-deep: #05140d;
+  --night: #0b2117;
+  --forest-mid: #143827;
+  --moss: #2c5a3f;
+  --fern: #4f8060;
+  --cream: #f6f0e1;
+  --fur-shade: #e4d9c3;
+  --ink: #17382a;
+  --blush: #f3a9b8;
+  --rose: #d9728b;
+  --glow: #f8dc86;
+  --font-display: "Cormorant Garamond", Georgia, serif;
+  --font-hand: "Mali", system-ui, -apple-system, sans-serif;
+  --font-ui: "Mali", system-ui, -apple-system, sans-serif;
+  color-scheme: dark;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background-color: var(--night-deep);
+  color: var(--cream);
+  font-family: var(--font-ui);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid var(--glow);
+  outline-offset: 3px;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-hand {
+  font-family: var(--font-hand);
+}
+
+/* Ambient forest & star animations */
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.25;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.95;
+    transform: scale(1.15);
+  }
+}
+
+@keyframes treeSway {
+  0%, 100% {
+    transform: rotate(-0.8deg);
+  }
+  50% {
+    transform: rotate(0.9deg);
+  }
+}
+
+@keyframes mistDrift {
+  0%, 100% {
+    transform: translateX(-2.5%) translateY(0px);
+    opacity: 0.28;
+  }
+  50% {
+    transform: translateX(2.5%) translateY(-6px);
+    opacity: 0.45;
+  }
+}
+
+@keyframes ambientLightFloat {
+  0%, 100% {
+    transform: translate(0px, 0px) scale(0.95);
+    opacity: 0.3;
+  }
+  50% {
+    transform: translate(12px, -20px) scale(1.15);
+    opacity: 0.85;
+  }
+}
+
+/* Intro envelope animations */
+@keyframes envBob {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-10px) rotate(-1.8deg);
+  }
+}
+
+/* Bunny organic animations */
+@keyframes bunnyBreathe {
+  0%, 100% {
+    transform: scale(1, 1);
+  }
+  50% {
+    transform: scale(1.016, 0.984);
+  }
+}
+
+@keyframes bunnyHop {
+  0% {
+    transform: translateY(0) scale(1, 1);
+  }
+  18% {
+    transform: translateY(4px) scale(1.08, 0.9);
+  }
+  48% {
+    transform: translateY(-38px) scale(0.94, 1.07);
+  }
+  76% {
+    transform: translateY(3px) scale(1.06, 0.93);
+  }
+  100% {
+    transform: translateY(0) scale(1, 1);
+  }
+}
+
+@keyframes earTwitchLeft {
+  0%, 78%, 100% {
+    transform: rotate(0deg);
+  }
+  84% {
+    transform: rotate(-8deg);
+  }
+  90% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes earTwitchRight {
+  0%, 72%, 100% {
+    transform: rotate(0deg);
+  }
+  78% {
+    transform: rotate(7deg);
+  }
+  85% {
+    transform: rotate(-3deg);
+  }
+}
+
+@keyframes bunnyBlink {
+  0%, 91%, 100% {
+    transform: scaleY(1);
+  }
+  95.5% {
+    transform: scaleY(0.08);
+  }
+}
+
+@keyframes tailWiggle {
+  0%, 100% {
+    transform: rotate(0deg) scale(1);
+  }
+  25% {
+    transform: rotate(8deg) scale(1.04);
+  }
+  75% {
+    transform: rotate(-8deg) scale(1.04);
+  }
+}
+
+@keyframes bunnyChew {
+  0%, 100% {
+    transform: scaleY(1) scaleX(1);
+  }
+  50% {
+    transform: scaleY(0.28) scaleX(1.18);
+  }
+}
+
+@keyframes cheekGlow {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.08);
+  }
+}
+
+@keyframes fireflyDrift {
+  0% {
+    transform: translate(-50%, -50%) translate(0px, 0px);
+  }
+  33% {
+    transform: translate(-50%, -50%) translate(8px, -13px);
+  }
+  66% {
+    transform: translate(-50%, -50%) translate(-6px, -8px);
+  }
+  100% {
+    transform: translate(-50%, -50%) translate(5px, -16px);
+  }
+}
+
+@keyframes fireflyPulse {
+  0%, 100% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.18);
+    opacity: 1;
+  }
+}
+
+@keyframes bubblePop {
+  0% {
+    opacity: 0.4;
+    transform: scale(0.88) translateY(4px);
+  }
+  65% {
+    opacity: 1;
+    transform: scale(1.03) translateY(-1px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+@keyframes eqBar {
+  0%, 100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+@keyframes discSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.anim-twinkle {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: twinkle 4s ease-in-out infinite;
+}
+
+.anim-tree-sway {
+  transform-box: view-box;
+  transform-origin: 600px 800px;
+  animation: treeSway 9s ease-in-out infinite;
+}
+
+.anim-mist {
+  animation: mistDrift 14s ease-in-out infinite;
+}
+
+.anim-ambient-light {
+  animation: ambientLightFloat 6s ease-in-out infinite;
+}
+
+.anim-env-bob {
+  animation: envBob 2.8s ease-in-out infinite;
+}
+
+.bunny-all {
+  transform-box: view-box;
+  transform-origin: 150px 338px;
+  animation: bunnyBreathe 3.4s ease-in-out infinite;
+}
+
+.bunny-hop .bunny-all {
+  animation: bunnyHop 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.bunny-ear-l {
+  transform-box: view-box;
+  transform-origin: 114px 106px;
+  animation: earTwitchLeft 5.2s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bunny-ear-r {
+  transform-box: view-box;
+  transform-origin: 186px 106px;
+  animation: earTwitchRight 5.6s ease-in-out infinite;
+  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.bunny-sad .bunny-ear-l {
+  animation: none;
+  transform: rotate(-32deg);
+}
+
+.bunny-sad .bunny-ear-r {
+  animation: none;
+  transform: rotate(32deg);
+}
+
+.bunny-happy .bunny-ear-l {
+  transform: rotate(5deg);
+}
+
+.bunny-happy .bunny-ear-r {
+  transform: rotate(-4deg);
+}
+
+.bunny-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bunnyBlink 4.2s infinite;
+}
+
+.bunny-tail {
+  transform-box: fill-box;
+  transform-origin: left center;
+  animation: tailWiggle 2.8s ease-in-out infinite;
+}
+
+.bunny-chew {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bunnyChew 0.24s infinite;
+}
+
+.bunny-happy .bunny-cheek {
+  animation: cheekGlow 1.1s ease-in-out infinite;
+}
+
+.anim-bubble-pop {
+  animation: bubblePop 0.36s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.anim-firefly {
+  animation: fireflyDrift 6s ease-in-out infinite alternate;
+}
+
+.anim-firefly-core {
+  animation: fireflyPulse 2.4s ease-in-out infinite;
+}
+
+.anim-eq-bar {
+  transform-origin: bottom center;
+  animation: eqBar 0.9s ease-in-out infinite;
+}
+
+.anim-disc-spin {
+  animation: discSpin 7.5s linear infinite;
+}
+
+/* Paper scrollbars inside letter */
+.letter-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.letter-scroll::-webkit-scrollbar-track {
+  background: rgba(23, 56, 42, 0.06);
+  border-radius: 999px;
+}
+.letter-scroll::-webkit-scrollbar-thumb {
+  background: rgba(79, 128, 96, 0.45);
+  border-radius: 999px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}
